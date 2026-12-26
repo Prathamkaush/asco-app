@@ -1,41 +1,23 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# ASCO Sites
 
-## Expo has changed — do not trust your training data
+This folder is the Expo mobile client. Keep future backend code outside it.
+Read IMPLEMENTATION_STATUS.md before changing scope. Reference screenshots are in reference/.
+Use strict TypeScript, reusable screen components, integer paise, and local service authorization.
+Construction changes go through services/local.ts -> services/workspace.ts and the sibling backend's pure domain reducers. Never acknowledge local-only construction changes as saved. UI must also hide denied actions.
+Accounts and authentication now use the sibling backend and admin-web apps. Passwords replace live OTP login.
+Expo admin account screens use services/admin.ts and the same backend endpoints; never dispatch local employee changes to create real accounts. Keep credentials only in temporary screen state and clear them on blur.
+Do not add a local-auth fallback: cached demo profiles do not authorize server accounts.
+Native session tokens use SecureStore; web uses HttpOnly cookies. Refresh account access on startup, foreground and every 15 seconds.
+Roles are presets; individual permissions determine access. Only explicit admin capability bypasses checks.
+Custom role presets are stored by the backend and returned in admin metadata; never hardcode them or grant admin capability based on custom labels. Preserve protected navigation during foreground revalidation; block interaction with the verification overlay instead of unmounting active forms.
+Persist data through Zustand/AsyncStorage; do not reseed on ordinary startup.
+Server construction data is authoritative. Preserve legacy device snapshots at asco.workspace.legacy.v1; do not silently import samples into the server. Files use authenticated API references. Configure connection through EXPO_PUBLIC_API_URL; never restore an editable connection URL in product screens.
+Do not add real OTP, cloud services or API keys without a request. Do not claim local construction permissions are production security.
+Commands: npm run typecheck, npm run lint, npm test, npx expo-doctor, npm run web.
+Document actual verification and native-device limitations honestly.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
-
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
-
-## Commands
-
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
-
-Run lint and typecheck before declaring any task done.
-
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+UI direction: utilitarian enterprise layouts. Use #F6F7F9 canvas, white surfaces,
+#E5E7EB borders, #111827 text, #6B7280 labels and #1954DB as the single action accent.
+Prefer flat registers and module rows to tile dashboards. No gradients, glass,
+heavy shadows or nested rounded surfaces. Use components/Typography.Text for tabular
+numerals, 48px minimum interactive targets, an 8px spacing rhythm and one primary action.

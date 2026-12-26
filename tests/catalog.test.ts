@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { seed, emptyEntry } from '../src/data/seed';
+import { defaultCatalog, genericActions } from '../src/domain/catalog';
+import { canAccessModule, canPerformAction } from '../src/domain/permissions';
+import { execute } from '../src/domain/engine';
+import { pendingReviews } from '../src/domain/reviews';
+test('custom registers require explicit employee permissions and participate in reviews',()=>{
+ const db=seed();db.entries=[];
+ const admin=db.employees.find(u=>u.admin)!;
+ const worker=db.employees.find(u=>!u.admin)!;
+ worker.projects=['PRJ-1'];
+ const key='custom-test-register';
+ const catalog=structuredClone(defaultCatalog);catalog.moduleDefinitions.push({key,name:'Safety checks',description:'',custom:true,actions:[...genericActions]});
+ assert.equal(canAccessModule(worker,'PRJ-1',key),false);
+ assert.equal(canPerformAction(worker,'PRJ-1',key,'add'),false);
+ const command={type:'save' as const,value:{...emptyEntry(key,'PRJ-1'),title:'Safety inspection'}};
+ assert.throws(()=>execute(db,worker.id,command,false,catalog),/Access denied/);
+ assert.throws(()=>execute(db,admin.id,command),/Invalid module/);
+ worker.permissions[key]=['view','add'];
+ const next=execute(db,worker.id,command,false,catalog);
+ assert.equal(next.entries[0].status,'Waiting');assert.equal(pendingReviews(next,admin).length,1);
+ assert.equal(canPerformAction(worker,'PRJ-1',key,'approve'),false);
+ assert.equal(execute(next,admin.id,{type:'approve',id:next.entries[0].id},false,catalog).entries[0].status,'Approved');
+});

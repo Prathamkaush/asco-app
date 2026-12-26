@@ -1,25 +1,61 @@
 {
   "expo": {
-    "name": "asco-temp",
-    "slug": "asco-temp",
+    "name": "ASCO Sites",
+    "slug": "asco-sites",
     "version": "1.0.0",
+    "scheme": "asco-sites",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.asco.sites"
     },
     "android": {
+      "package": "com.asco.sites",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#1954DB"
       },
-      "predictiveBackGestureEnabled": false
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow ASCO Sites to attach site photographs.",
+          "cameraPermission": "Allow ASCO Sites to take site photographs."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#171A24"
+        }
+      ],
+      "expo-secure-store"
+    ],
+    "extra": {
+      "prototype": true,
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "69961016-929c-4111-b3c5-3208c34eaf61"
+      }
     }
   }
 }
