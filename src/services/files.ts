@@ -9,6 +9,7 @@ import { assert, money, requireEntryAccess, uid } from '../domain/engine';
 import { service } from './local';
 import { canPerformAction } from '../domain/permissions';
 import { accountRequest, accountFile } from './account-api';
+import { uploadPayload } from './upload-payload';
 
 export async function uploadAttachment(
   file: Attachment,
@@ -24,12 +25,11 @@ export async function uploadAttachment(
       })
     : await new File(file.uri).base64();
   return (
-    await accountRequest<{ attachment: Attachment }>('/files', 'POST', {
-      ...context,
-      name: file.name,
-      type: file.type,
-      base64,
-    })
+    await accountRequest<{ attachment: Attachment }>(
+      '/files',
+      'POST',
+      uploadPayload(context, file, base64),
+    )
   ).attachment;
 }
 export async function localAttachment(file: Attachment, share = false): Promise<Attachment> {

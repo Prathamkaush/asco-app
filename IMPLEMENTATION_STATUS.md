@@ -1,5 +1,16 @@
 # ASCO Sites implementation checklist
 
+## DPR save investigation - 27 December 2026
+
+- Confirmed required DPR data: title/work completed (at least three characters), a valid date, skilled/unskilled integer counts (zero allowed), and non-empty work planned for tomorrow. There is no separate plan/drawing dependency. Photos, weather and other report notes are optional.
+- Verified with an in-memory backend that an authorized employee can save a DPR without photos, and save another with an authenticated photo reference. Missing tomorrow text returns its specific validation error. Saved reports begin in Waiting status for review.
+- Fixed a separate native photo-upload defect: upload context could be a whole entry, and spreading it into the strict file request sent unsupported report/state/local-URI fields. File requests now explicitly include only projectId, module, category, name, type and base64. Added a regression test for the whitelist.
+- A subsequent client screenshot listing unrecognized title/description/date/status/photos/fields and other entry keys confirms this exact file-upload schema mismatch. The whitelist fix covers the shared native upload path, including DPR photos. A client still producing that list needs the corrected app code loaded; it is not a missing plan requirement.
+- Non-JSON/error responses from the API now identify the failed step and HTTP status instead of the uninformative Account request failed fallback. Normal backend validation messages remain intact.
+- TypeScript and ESLint passed; all 43 app tests and the Android Hermes export passed. The export is not an APK installation or device test. The temporary in-memory verification script was removed. No live records, credentials or backend code were changed.
+
+The client's reported failure without photos is not yet reproduced or diagnosed in an authenticated live session. Public health responded successfully, and an invalid-token command probe returned the expected JSON 401. These checks do not establish the cause of the client's failure. The current screenshot hides the HTTP status; test the updated app diagnostics or inspect the corresponding server/proxy log to identify it. Installed release builds must receive these app changes before the new message is available. Native-device capture and the client's exact save scenario remain unverified.
+
 ## Settings, configurable catalogs and list caching - 24 December 2026
 
 - [x] Moved Roles and permissions and Account history from Team into admin Settings. Added Pending reviews and Add site shortcuts; Home still keeps its review preview and View all link.

@@ -69,8 +69,22 @@ export async function accountRequest<T>(path: string, method = 'GET', body?: unk
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (!response.ok) {
-      const result = await response.json().catch(() => ({ error: 'Account request failed' }));
-      throw new AccountError(response.status, result.error);
+      const result: unknown = await response.json().catch(() => undefined);
+      const action =
+        path === '/files'
+          ? 'File upload'
+          : path === '/workspace/commands'
+            ? 'Saving record'
+            : 'Request';
+      const message =
+        result &&
+        typeof result === 'object' &&
+        'error' in result &&
+        typeof result.error === 'string' &&
+        result.error.trim()
+          ? result.error
+          : `${action} failed (HTTP ${response.status}). Please contact your administrator if this continues.`;
+      throw new AccountError(response.status, message);
     }
     return response.status === 204 ? (undefined as T) : response.json();
   } catch (error) {
